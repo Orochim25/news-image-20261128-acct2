@@ -84,8 +84,9 @@ def tag(draw, x, y, text, fg, bg, fnt):
 
 REGION_COLORS = {
     'N. AMERICA': (31, 120, 110), 'S. AMERICA': (201, 120, 39),
-    'W. EUROPE': (43, 68, 104), 'E. EUROPE': (120, 70, 140),
-    'MIDDLE EAST': (179, 64, 42), 'AFRICA': (90, 140, 60),
+    'W. EUROPE': (43, 68, 104), 'S. EUROPE': (110, 160, 70),
+    'E. EUROPE': (120, 70, 140), 'MIDDLE EAST': (179, 64, 42),
+    'GULF': (200, 160, 30), 'AFRICA': (90, 140, 60),
     'S. ASIA': (200, 80, 120), 'E. ASIA': (180, 40, 40),
     'SE ASIA': (40, 130, 180), 'OCEANIA': (60, 110, 160),
 }
@@ -114,7 +115,7 @@ STORIES = [
      'SE ASIA', 'REPORTED', 'AFP', (97.0, 19.5)),
     (7, 'SAUDI INTERCEPTS HOUTHI MISSILES',
      'Missiles to Riyadh and Jazan shot down.',
-     'MIDDLE EAST', 'CONFIRMED', 'Reuters', (46.68, 24.71)),
+     'GULF', 'CONFIRMED', 'Reuters', (46.68, 24.71)),
     (8, 'NETANYAHU OFFERS RIVAL FIRST TURN AS PM',
      'Netanyahu would let Eisenkot serve first as PM.',
      'MIDDLE EAST', 'REPORTED', 'Reuters', (34.78, 32.08)),
@@ -129,37 +130,38 @@ STORIES = [
      'N. AMERICA', 'CONFIRMED', 'AP', (-74.01, 40.71)),
 ]
 BRIEFS = [
-    (12, 'Spain reach Davis Cup final 2-0, beating Great Britain'),
-    (13, 'Russell takes Qatar GP pole, 1:21.695 at Lusail'),
-    (14, 'Blue Jays sign reliever Morej\u00f3n for record $115M'),
-    (15, 'Ex-diplomats demand Argentina apologise to Brazil'),
-    (16, 'El Ni\u00f1o floods swamp Piura; 34 dead in Ecuador \u2020'),
-    (17, 'UK benefits dept confirms cyber attack'),
-    (18, 'EU delays plug-in hybrid emissions rating to 2030'),
-    (19, 'Brentford thrash Man Utd 4-0 at Old Trafford'),
-    (20, 'Leeds beat Coventry 3-0 to climb to sixth'),
-    (21, 'Ipswich draw 2-2 with Aston Villa'),
-    (22, 'Wales finish ninth, beating Japan 40-10'),
-    (23, 'New Zealand beat England 26-8'),
-    (24, 'Neo-Nazi march held in Stockholm'),
-    (25, 'Spain enters day of reflection before snap election'),
-    (26, 'Eight countries urge PA elections by early 2027'),
-    (27, 'Athletic Bilbao and LaLiga condemn racist abuse of Williams'),
-    (28, 'Lagos senator Idiat Adebule dies at 56'),
-    (29, 'Uganda launches Africa\u2019s first mRNA Ebola vaccine trial \u2020'),
-    (30, 'MSF says two staff killed in Gaza clinic strike \u2020'),
-    (31, 'Yemen hunger warning as govt forces hit Houthi positions \u2020'),
-    (32, 'Russia and Ukraine trade heavy drone and energy strikes'),
-    (33, 'New Zealand take control of second Test vs India'),
-    (34, 'Iran urges Iraq to reject US interference'),
-    (35, 'Zelensky calls Trump\u2019s \u201cfriend\u201d remark about Putin \u201cstrange\u201d \u2020'),
-    (36, 'School airstrike in Myanmar kills at least 30 \u2020'),
-    (37, 'Honduras bus crash kills 9, injures 28'),
-    (38, 'Iran used Starlink in attacks on US forces, WaPo reports'),
-    (39, 'Albania student protests turn violent'),
-    (40, 'Greece retrieves 2 dead migrants, rescues 41 near Crete'),
-    (41, 'Utah caps perfect 12-0 season, beats West Virginia 52-28'),
-    (42, 'Myanmar jets hit Rakhine town, 9 killed'),
+    # (num, text, source) — source shown in muted grey after the text.
+    (12, 'Spain reach Davis Cup final 2-0, beating Great Britain', 'ATP'),
+    (13, 'Russell takes Qatar GP pole, 1:21.695 at Lusail', 'Reuters'),
+    (14, 'Blue Jays sign reliever Morej\u00f3n for record $115M', 'ESPN'),
+    (15, 'Ex-diplomats demand Argentina apologise to Brazil', 'particle.news'),
+    (16, 'El Ni\u00f1o floods swamp Piura; 34 dead in Ecuador \u2020', 'Al Jazeera'),
+    (17, 'UK benefits dept confirms cyber attack', 'BBC'),
+    (18, 'EU delays plug-in hybrid emissions rating to 2030', 'Reuters'),
+    (19, 'Brentford thrash Man Utd 4-0 at Old Trafford', 'BBC'),
+    (20, 'Leeds beat Coventry 3-0 to climb to sixth', 'BBC'),
+    (21, 'Ipswich draw 2-2 with Aston Villa', 'BBC'),
+    (22, 'Wales finish ninth, beating Japan 40-10', 'BBC'),
+    (23, 'New Zealand beat England 26-8', 'BBC'),
+    (24, 'Neo-Nazi march held in Stockholm', 'Al Jazeera'),
+    (25, 'Spain enters day of reflection before snap election', 'Reuters'),
+    (26, 'Eight countries urge PA elections by early 2027', 'Reuters'),
+    (27, 'Athletic Bilbao and LaLiga condemn racist abuse of Williams', 'Reuters'),
+    (28, 'Lagos senator Idiat Adebule dies at 56', 'BusinessDay'),
+    (29, 'Uganda launches Africa\u2019s first mRNA Ebola vaccine trial \u2020', 'Reuters'),
+    (30, 'MSF says two staff killed in Gaza clinic strike \u2020', 'MSF'),
+    (31, 'Yemen hunger warning as govt forces hit Houthi positions \u2020', 'Al Jazeera'),
+    (32, 'Russia claims 1,246 drones downed overnight (claim)', 'Reuters'),
+    (33, 'New Zealand take control of second Test vs India', 'AFP'),
+    (34, 'Iran urges Iraq to reject US interference', 'Reuters'),
+    (35, 'Zelensky calls Trump\u2019s \u201cfriend\u201d remark about Putin \u201cstrange\u201d \u2020', 'BBC'),
+    (36, 'School airstrike in Myanmar kills at least 30 \u2020', 'Reuters'),
+    (37, 'Honduras bus crash kills 9, injures 28', 'Reuters'),
+    (38, 'Iran used Starlink in attacks on US forces, WaPo reports', 'WaPo'),
+    (39, 'Albania student protests turn violent', 'Reuters'),
+    (40, 'Greece retrieves 2 dead migrants, rescues 41 near Crete', 'Reuters'),
+    (41, 'Utah caps perfect 12-0 season, beats West Virginia 52-28', 'AP'),
+    (42, 'Myanmar jets hit Rakhine town, 9 killed', 'AFP'),
 ]
 # map dots: (story num, lon, lat) — one dot per location; NY covers Macy's (#11),
 # Stockholm #24, Lagos #28, Kyiv #32, Christchurch #33.
@@ -171,9 +173,9 @@ DOTS = [
     (32, 30.52, 50.45), (33, 172.64, -43.53),
 ]
 REGION_INDEX = [
-    ('N. America', 6), ('S. America', 3), ('W. Europe', 13), ('E. Europe', 3),
-    ('Middle East', 8), ('Africa', 2), ('S. Asia', 1), ('E. Asia', 1),
-    ('SE Asia', 3), ('Oceania', 2),
+    ('N. America', 6), ('S. America', 3), ('W. Europe', 8), ('S. Europe', 5),
+    ('E. Europe', 2), ('Middle East', 6), ('Gulf', 2), ('Africa', 2),
+    ('S. Asia', 1), ('E. Asia', 1), ('SE Asia', 3), ('Oceania', 3),
 ]
 UTC_EVENTS = [
     (5.5, '05:30 Kunar blast kills 10'),
@@ -685,7 +687,7 @@ def draw():
     # ---- numbers strip (navy) ----
     NH = 56
     d.rectangle([MX, y, W - MX, y + NH], fill=NAVY)
-    nums = [('42', 'STORIES'), ('10', 'REGIONS'), ('1.7B', 'BARRELS'),
+    nums = [('42', 'STORIES'), ('12', 'REGIONS'), ('1,246', 'DRONES'),
             ('5.0', 'QUAKE'), ('$13.1B', 'BLACK FRI'), ('7.43M', 'YES VOTES')]
     seg = (W - 2 * MX) / len(nums)
     for i, (big, small) in enumerate(nums):
@@ -787,21 +789,21 @@ def draw():
     d.text((MX + 10, y + 6), 'WHERE IT HAPPENED', font=f_mt, fill=NAVY)
     map_x, map_y, map_w2, map_h2 = MX + 8, y + 26, map_w - 16, 138
     draw_map(img, map_x, map_y, map_w2, map_h2)
-    # region index (2 cols x 5 rows)
+    # region index (3 cols x 4 rows = 12 regions)
     f_ri = font(F_SANS, 9)
     iy = y + 26 + map_h2 + 8
-    for ci in range(2):
-        for ri in range(5):
-            idx = ci * 5 + ri
+    for ci in range(3):
+        for ri in range(4):
+            idx = ci * 4 + ri
             if idx >= len(REGION_INDEX):
                 break
             name, cnt = REGION_INDEX[idx]
-            xx = MX + 10 + ci * 160
+            xx = MX + 10 + ci * 105
             yy = iy + ri * 12
-            col = REGION_COLORS.get(name.upper().replace('N. AMERICA', 'N. AMERICA'), NAVY)
             # colour key by region name
             key = {'N. America': 'N. AMERICA', 'S. America': 'S. AMERICA', 'W. Europe': 'W. EUROPE',
-                   'E. Europe': 'E. EUROPE', 'Middle East': 'MIDDLE EAST', 'Africa': 'AFRICA',
+                   'S. Europe': 'S. EUROPE', 'E. Europe': 'E. EUROPE', 'Middle East': 'MIDDLE EAST',
+                   'Gulf': 'GULF', 'Africa': 'AFRICA',
                    'S. Asia': 'S. ASIA', 'E. Asia': 'E. ASIA', 'SE Asia': 'SE ASIA', 'Oceania': 'OCEANIA'}[name]
             d.rectangle([xx, yy + 1, xx + 8, yy + 9], fill=REGION_COLORS[key])
             d.text((xx + 12, yy), f'{name} {cnt}', font=f_ri, fill=INK)
@@ -818,19 +820,24 @@ def draw():
             idx = ci * per_col + ri
             if idx >= len(BRIEFS):
                 break
-            num, text = BRIEFS[idx]
+            num, text, src = BRIEFS[idx]
             xx = bx0 + 10 + ci * (col_w + 4)
             yy = y + 26 + ri * 12
-            line = f'{num}. {text}'
-            # shrink font if too wide
+            story = f'{num}. {text}'
+            suffix = f' \u00b7 {src}'
+            # shrink font if story + source too wide; source stays attached
             f_use = f_bf
-            if f_use.getlength(line) > col_w:
+            if f_use.getlength(story + suffix) > col_w:
                 f_use = font(F_SANS, 8)
-            if f_use.getlength(line) > col_w:
+            if f_use.getlength(story + suffix) > col_w:
+                # last resort: story only, truncated as before
+                line = story
                 while f_use.getlength(line + ' ...') > col_w and len(line) > 10:
                     line = line[:-1]
-                line = line + ' ...'
-            d.text((xx, yy), line, font=f_use, fill=INK)
+                d.text((xx, yy), line + ' ...', font=f_use, fill=INK)
+            else:
+                d.text((xx, yy), story, font=f_use, fill=INK)
+                d.text((xx + f_use.getlength(story), yy), suffix, font=f_use, fill=MUTED)
     y += MAPH + GAP
     # ---- date check bar ----
     DCH = 26
