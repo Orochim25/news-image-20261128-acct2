@@ -106,9 +106,9 @@ STORIES = [
     (4, 'M5.0 QUAKE SHAKES LOS ANGELES',
      'Strongest in LA since 2014; M4.5 aftershock.',
      'N. AMERICA', 'CONFIRMED', 'AP / USGS', (-118.24, 34.05)),
-    (5, 'BLAST BESIDE SCHOOL KILLS 7 STUDENTS IN KUNAR',
-     'Explosion at a mining depot in Asadabad injures up to 99.',
-     'S. ASIA', 'CONFIRMED', 'Reuters', (70.90, 34.85)),
+    (5, 'BLAST BESIDE SCHOOL KILLS 10 STUDENTS IN KUNAR',
+     'Explosion at a mining depot in Asadabad injures 110.',
+     'S. ASIA', 'CONFIRMED', 'Reuters / AP', (70.90, 34.85)),
     (6, 'AIRSTRIKE HITS WEDDING, KILLING 21 IN MYANMAR',
      'At least 21 dead, including 5 children, in Moe Bye.',
      'SE ASIA', 'REPORTED', 'AFP', (97.0, 19.5)),
@@ -127,14 +127,10 @@ STORIES = [
     (11, 'MACY\u2019S 100TH PARADE A DAY LATE',
      'First postponement ever; 100 balloons, 1,000 clowns.',
      'N. AMERICA', 'CONFIRMED', 'AP', (-74.01, 40.71)),
-    (12, 'SPAIN REACH DAVIS CUP FINAL 2-0',
-     'Jodar beats Norrie, Alcaraz beats Fery in Bologna.',
-     'W. EUROPE', 'CONFIRMED', 'ATP Tour', None),
-    (13, 'RUSSELL TAKES QATAR GP POLE',
-     '1:21.695 at Lusail; Mercedes lock out front row.',
-     'MIDDLE EAST', 'CONFIRMED', 'Reuters / FIA', None),
 ]
 BRIEFS = [
+    (12, 'Spain reach Davis Cup final 2-0, beating Great Britain'),
+    (13, 'Russell takes Qatar GP pole, 1:21.695 at Lusail'),
     (14, 'Blue Jays sign reliever Morej\u00f3n for record $115M'),
     (15, 'Ex-diplomats demand Argentina apologise to Brazil'),
     (16, 'El Ni\u00f1o floods swamp Piura; 34 dead in Ecuador \u2020'),
@@ -163,12 +159,13 @@ BRIEFS = [
     (39, 'Albania student protests turn violent'),
     (40, 'Greece retrieves 2 dead migrants, rescues 41 near Crete'),
     (41, 'Utah caps perfect 12-0 season, beats West Virginia 52-28'),
+    (42, 'Myanmar jets hit Rakhine town, 9 killed'),
 ]
 # map dots: (story num, lon, lat) — one dot per location; NY covers Macy's (#11),
 # Stockholm #24, Lagos #28, Kyiv #32, Christchurch #33.
 DOTS = [
     (1, 121.56, 25.03), (2, -57.85, -51.69), (3, 144.96, -37.81),
-    (4, -118.24, 34.05), (5, 70.90, 34.85), (6, 97.0, 19.5),
+    (4, -118.24, 34.05), (5, 70.90, 34.85), (42, 93.20, 20.60), (6, 97.0, 19.5),
     (7, 46.68, 24.71), (8, 34.78, 32.08), (9, 2.35, 48.86),
     (11, -74.01, 40.71), (24, 18.07, 59.33), (28, 3.38, 6.52),
     (32, 30.52, 50.45), (33, 172.64, -43.53),
@@ -176,10 +173,10 @@ DOTS = [
 REGION_INDEX = [
     ('N. America', 6), ('S. America', 3), ('W. Europe', 13), ('E. Europe', 3),
     ('Middle East', 8), ('Africa', 2), ('S. Asia', 1), ('E. Asia', 1),
-    ('SE Asia', 2), ('Oceania', 2),
+    ('SE Asia', 3), ('Oceania', 2),
 ]
 UTC_EVENTS = [
-    (5.5, '05:30 Kunar blast kills 7'),
+    (5.5, '05:30 Kunar blast kills 10'),
     (8.0, '08:00 Taiwan votes; Victoria falls'),
     (8.5, '08:30 Myanmar wedding strike'),
     (13.0, '13:00 France marches 44,500'),
@@ -194,246 +191,403 @@ def layer(w, h):
 
 def ill_taiwan(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # ballot box
-    bx, by, bw, bh = w*0.08, h*0.42, w*0.42, h*0.42
-    d.rounded_rectangle([bx, by, bx+bw, by+bh], radius=6, fill=RED, outline=(120,30,20), width=2)
-    d.rectangle([bx-6, by-8, bx+bw+6, by+6], fill=(90,20,14))
-    d.rectangle([bx+bw*0.38, by-26, bx+bw*0.62, by-8], fill=(240,240,240), outline=(90,20,14), width=2)
-    d.line([bx+bw*0.25, by-14, bx+bw*0.45, by+2, bx+bw*0.8, by-22], fill=(31,110,60), width=4)
-    # atom: three clean rotated ellipses (parametric polygon, no image rotation)
-    cx, cy = w*0.74, h*0.40
-    rx, ry = min(w, h)*0.26, min(w, h)*0.11
-    for angdeg in (0, 60, 120):
-        a = math.radians(angdeg)
-        pts = []
-        for k in range(48):
-            t = 2*math.pi*k/48
-            ex, ey = rx*math.cos(t), ry*math.sin(t)
-            pts.append((cx + ex*math.cos(a) - ey*math.sin(a),
-                        cy + ex*math.sin(a) + ey*math.cos(a)))
-        d.line(pts + [pts[0]], fill=GOLD, width=3, joint='curve')
-    d.ellipse([cx-6, cy-6, cx+6, cy+6], fill=GOLD)
+    # sky + ground
+    d.rectangle([0, 0, w, h * 0.62], fill=(178, 214, 235))
+    d.rectangle([0, h * 0.62, w, h], fill=(196, 222, 170))
+    # sun + clouds
+    d.ellipse([w * 0.82, h * 0.06, w * 0.94, h * 0.06 + w * 0.12], fill=(255, 214, 90), outline=(230, 180, 40), width=2)
+    for (cx, cy, r) in [(w * 0.12, h * 0.14, 10), (w * 0.20, h * 0.11, 13), (w * 0.58, h * 0.08, 9)]:
+        d.ellipse([cx - r, cy - r * 0.6, cx + r, cy + r * 0.6], fill=(255, 255, 255))
+    # two NPP cooling towers (trapezoids) + steam
+    for tx in (w * 0.08, w * 0.30):
+        tw_, th_ = w * 0.16, h * 0.42
+        ty = h * 0.62 - th_
+        d.polygon([(tx, ty + th_), (tx + tw_ * 0.18, ty), (tx + tw_ * 0.82, ty),
+                   (tx + tw_, ty + th_)], fill=(232, 232, 228), outline=(150, 150, 145), width=2)
+        d.rectangle([tx + tw_ * 0.14, ty - 2, tx + tw_ * 0.86, ty + 3], fill=(200, 200, 195))
+        for (sx, sy, sr) in [(tx + tw_ * 0.5, ty - 12, 7), (tx + tw_ * 0.42, ty - 20, 5), (tx + tw_ * 0.58, ty - 22, 6)]:
+            d.ellipse([sx - sr, sy - sr * 0.7, sx + sr, sy + sr * 0.7], fill=(255, 255, 255))
+    # ballot box + YES slip
+    bx, by, bw, bh = w * 0.52, h * 0.44, w * 0.24, h * 0.34
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=5, fill=RED, outline=(120, 30, 20), width=2)
+    d.rectangle([bx - 5, by - 7, bx + bw + 5, by + 5], fill=(90, 20, 14))
+    d.rectangle([bx + bw * 0.30, by - 30, bx + bw * 0.78, by - 6], fill=(255, 255, 255), outline=(90, 20, 14), width=2)
+    d.line([bx + bw * 0.36, by - 18, bx + bw * 0.50, by - 8, bx + bw * 0.72, by - 26], fill=(31, 110, 60), width=4)
+    f_yes = font(F_SANS_B, max(9, int(h * 0.11)))
+    d.text((bx + bw * 0.18, by + bh * 0.30), 'YES', font=f_yes, fill=(255, 255, 255))
+    # Taiwan island silhouette
+    d.polygon([(w * 0.78, h * 0.86), (w * 0.84, h * 0.70), (w * 0.90, h * 0.72),
+               (w * 0.93, h * 0.84), (w * 0.88, h * 0.94), (w * 0.80, h * 0.94)], fill=(60, 140, 80), outline=(30, 100, 50))
     return im
 
 def ill_falklands(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # courthouse
-    cx = w*0.5
-    d.polygon([(cx-w*0.34, h*0.34), (cx, h*0.12), (cx+w*0.34, h*0.34)], fill=RED)
-    for i in range(4):
-        x0 = cx - w*0.30 + i*w*0.20
-        d.rectangle([x0, h*0.36, x0+w*0.07, h*0.62], fill=NAVY)
-    d.rectangle([cx-w*0.38, h*0.62, cx+w*0.38, h*0.70], fill=NAVY)
-    d.rectangle([cx-w*0.42, h*0.70, cx+w*0.42, h*0.76], fill=NAVY2)
-    # oil drop (teardrop: circle + triangle tip)
-    ox, oy, r = w*0.86, h*0.34, w*0.075
-    d.polygon([(ox, oy-r*1.7), (ox+r*0.85, oy-r*0.1), (ox-r*0.85, oy-r*0.1)], fill=(20,20,20))
-    d.ellipse([ox-r, oy-r*0.35, ox+r, oy+r*0.85], fill=(20,20,20))
-    d.ellipse([ox-r*0.45, oy+r*0.05, ox-r*0.05, oy+r*0.45], fill=(255,255,255))
+    # sky + sea
+    d.rectangle([0, 0, w, h * 0.55], fill=(178, 214, 235))
+    d.rectangle([0, h * 0.55, w, h], fill=(64, 130, 170))
+    # sun + cloud
+    d.ellipse([w * 0.06, h * 0.05, w * 0.16, h * 0.05 + w * 0.10], fill=(255, 226, 130))
+    d.ellipse([w * 0.60, h * 0.08, w * 0.78, h * 0.16], fill=(255, 255, 255))
+    # courthouse (top-left)
+    cx = w * 0.16
+    d.polygon([(cx - w * 0.11, h * 0.30), (cx, h * 0.18), (cx + w * 0.11, h * 0.30)], fill=RED)
+    for i in range(3):
+        x0 = cx - w * 0.09 + i * w * 0.07
+        d.rectangle([x0, h * 0.31, x0 + w * 0.025, h * 0.46], fill=(255, 255, 255), outline=NAVY)
+    d.rectangle([cx - w * 0.12, h * 0.46, cx + w * 0.12, h * 0.50], fill=NAVY)
+    # offshore oil rig (centre-right)
+    rx0, rx1 = w * 0.44, w * 0.72
+    d.rectangle([rx0, h * 0.34, rx1, h * 0.40], fill=(50, 50, 55))  # deck
+    for lx in (rx0 + 4, rx1 - 8):
+        d.line([(lx, h * 0.40), (lx - 8, h * 0.62)], fill=(50, 50, 55), width=3)
+        d.line([(lx, h * 0.40), (lx + 8, h * 0.62)], fill=(50, 50, 55), width=3)
+    d.polygon([(w * 0.56, h * 0.10), (w * 0.60, h * 0.10), (w * 0.62, h * 0.34), (w * 0.54, h * 0.34)], fill=(200, 60, 40))  # derrick
+    d.line([(w * 0.58, h * 0.14), (w * 0.80, h * 0.10)], fill=(50, 50, 55), width=3)  # crane arm
+    d.line([(w * 0.80, h * 0.10), (w * 0.80, h * 0.22)], fill=(50, 50, 55), width=2)
+    d.rectangle([w * 0.78, h * 0.22, w * 0.82, h * 0.26], fill=GOLD)
+    # oil drop + barrels
+    ox, oy, r = w * 0.88, h * 0.42, w * 0.05
+    d.polygon([(ox, oy - r * 1.7), (ox + r * 0.85, oy - r * 0.1), (ox - r * 0.85, oy - r * 0.1)], fill=(20, 20, 20))
+    d.ellipse([ox - r, oy - r * 0.35, ox + r, oy + r * 0.85], fill=(20, 20, 20))
+    d.ellipse([ox - r * 0.45, oy + r * 0.05, ox - r * 0.05, oy + r * 0.45], fill=(255, 255, 255))
+    for bx in (w * 0.06, w * 0.16):
+        d.rectangle([bx, h * 0.74, bx + w * 0.07, h * 0.90], fill=RED, outline=(120, 30, 20), width=1)
+        d.ellipse([bx, h * 0.72, bx + w * 0.07, h * 0.76], fill=(220, 90, 60))
     # waves
-    for yy in (h*0.84, h*0.92):
-        for x in range(0, w, 18):
-            d.arc([x, yy-6, x+18, yy+6], 180, 360, fill=TEAL, width=3)
+    for yy in (h * 0.68, h * 0.82, h * 0.94):
+        for x in range(0, w, 22):
+            d.arc([x, yy - 6, x + 22, yy + 6], 180, 360, fill=(255, 255, 255), width=2)
+    # big number label on a white pill (keeps waves off the text)
+    f_big = font(F_SERIF_B, max(12, int(h * 0.17)))
+    f_sm = font(F_SANS_B, max(8, int(h * 0.09)))
+    pill_w = f_big.getlength('1.7B') + f_sm.getlength(' BARRELS') + 16
+    pill_h = f_big.getbbox('1.7B')[3] + 10
+    px0, py0 = w * 0.30, h * 0.76
+    d.rounded_rectangle([px0, py0, px0 + pill_w, py0 + pill_h], radius=5, fill=(255, 255, 255), outline=NAVY, width=1)
+    d.text((px0 + 6, py0 + 4), '1.7B', font=f_big, fill=NAVY)
+    d.text((px0 + 6 + f_big.getlength('1.7B') + 4, py0 + 4 + f_big.getbbox('1.7B')[3] - f_sm.getbbox('BARRELS')[3]), 'BARRELS', font=f_sm, fill=RED)
     return im
 
 def ill_victoria(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # parliament dome + ballot + star
-    cx = w*0.5
-    d.pieslice([cx-w*0.30, h*0.10, cx+w*0.30, h*0.62], 180, 360, fill=NAVY)
-    d.rectangle([cx-w*0.36, h*0.52, cx+w*0.36, h*0.60], fill=NAVY2)
+    # sky + ground
+    d.rectangle([0, 0, w, h * 0.70], fill=(178, 214, 235))
+    d.rectangle([0, h * 0.70, w, h], fill=(120, 160, 110))
+    # flagpole + flag
+    d.line([(w * 0.10, h * 0.08), (w * 0.10, h * 0.52)], fill=(60, 60, 60), width=3)
+    d.polygon([(w * 0.10, h * 0.08), (w * 0.24, h * 0.12), (w * 0.10, h * 0.18)], fill=(30, 60, 140))
+    d.ellipse([w * 0.14, h * 0.11, w * 0.17, h * 0.14], fill=(255, 255, 255))
+    # parliament: dome + 5 columns + steps
+    cx = w * 0.48
+    d.pieslice([cx - w * 0.22, h * 0.06, cx + w * 0.22, h * 0.50], 180, 360, fill=NAVY)
+    d.rectangle([cx - w * 0.26, h * 0.44, cx + w * 0.26, h * 0.50], fill=NAVY2)
     for i in range(5):
-        x0 = cx - w*0.32 + i*w*0.14
-        d.rectangle([x0, h*0.60, x0+w*0.06, h*0.82], fill=NAVY)
-    d.rectangle([cx-w*0.40, h*0.82, cx+w*0.40, h*0.88], fill=NAVY2)
-    # ballot slip
-    d.rectangle([w*0.72, h*0.14, w*0.94, h*0.44], fill=(255,255,255), outline=RED, width=2)
-    d.line([w*0.76, h*0.30, w*0.81, h*0.38, w*0.90, h*0.20], fill=(31,110,60), width=3)
-    # star
-    sx, sy, r = w*0.14, h*0.24, w*0.07
+        x0 = cx - w * 0.23 + i * w * 0.10
+        d.rectangle([x0, h * 0.50, x0 + w * 0.04, h * 0.72], fill=(245, 245, 240), outline=NAVY)
+    d.rectangle([cx - w * 0.28, h * 0.72, cx + w * 0.28, h * 0.76], fill=NAVY2)
+    d.rectangle([cx - w * 0.30, h * 0.76, cx + w * 0.30, h * 0.80], fill=NAVY)
+    # ballot slip + check
+    d.rectangle([w * 0.76, h * 0.10, w * 0.94, h * 0.36], fill=(255, 255, 255), outline=RED, width=2)
+    d.line([w * 0.79, h * 0.24, w * 0.83, h * 0.30, w * 0.91, h * 0.16], fill=(31, 110, 60), width=3)
+    # gold star
+    sx, sy, r = w * 0.88, h * 0.52, w * 0.05
     pts = []
     for i in range(10):
-        ang = math.radians(-90 + i*36)
-        rr = r if i % 2 == 0 else r*0.45
-        pts.append((sx + rr*math.cos(ang), sy + rr*math.sin(ang)))
+        ang = math.radians(-90 + i * 36)
+        rr = r if i % 2 == 0 else r * 0.45
+        pts.append((sx + rr * math.cos(ang), sy + rr * math.sin(ang)))
     d.polygon(pts, fill=GOLD)
+    # red ribbon banner
+    f_rb = font(F_SANS_B, max(9, int(h * 0.11)))
+    rb = 'FIRST WOMAN PREMIER'
+    rw = f_rb.getlength(rb) + 12
+    d.rectangle([w - rw - 6, h * 0.82, w - 6, h * 0.82 + f_rb.getbbox('Ag')[3] + 8], fill=RED)
+    d.text((w - rw, h * 0.84), rb, font=f_rb, fill=(255, 255, 255))
+    # big number label
+    f_big = font(F_SERIF_B, max(13, int(h * 0.20)))
+    d.text((w * 0.06, h * 0.80), '48/88', font=f_big, fill=NAVY)
+    # confetti dots
+    for (cx2, cy2, col) in [(w * 0.30, h * 0.14, RED), (w * 0.68, h * 0.06, GOLD), (w * 0.94, h * 0.62, TEAL), (w * 0.04, h * 0.62, GOLD)]:
+        d.ellipse([cx2 - 3, cy2 - 3, cx2 + 3, cy2 + 3], fill=col)
     return im
 
 def ill_quake(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # tilted buildings + seismograph zigzag
-    d.polygon([(w*0.08, h*0.88), (w*0.10, h*0.30), (w*0.26, h*0.36), (w*0.24, h*0.88)], fill=NAVY)
-    d.polygon([(w*0.30, h*0.88), (w*0.34, h*0.44), (w*0.48, h*0.50), (w*0.44, h*0.88)], fill=NAVY2)
-    d.polygon([(w*0.52, h*0.88), (w*0.56, h*0.20), (w*0.70, h*0.26), (w*0.66, h*0.88)], fill=RED)
-    for bx, by in [(w*0.13, h*0.42), (w*0.15, h*0.58), (w*0.37, h*0.56), (w*0.58, h*0.36), (w*0.60, h*0.54)]:
-        d.rectangle([bx, by, bx+7, by+7], fill=GOLD)
-    # zigzag
-    pts = [(w*0.06, h*0.14)]
-    xs = [w*0.14, w*0.22, w*0.30, w*0.38, w*0.46, w*0.54, w*0.62, w*0.70, w*0.78, w*0.86, w*0.94]
-    ys = [h*0.10, h*0.20, h*0.06, h*0.24, h*0.10, h*0.18, h*0.08, h*0.22, h*0.12, h*0.18, h*0.12]
-    pts += list(zip(xs, ys))
+    # sky + sun + ground
+    d.rectangle([0, 0, w, h * 0.72], fill=(190, 220, 235))
+    d.ellipse([w * 0.86, h * 0.05, w * 0.96, h * 0.05 + w * 0.10], fill=(255, 220, 100))
+    d.rectangle([0, h * 0.72, w, h], fill=(150, 140, 120))
+    # seismograph zigzag across top
+    pts = [(w * 0.04, h * 0.20)]
+    for i, xx in enumerate([0.12, 0.20, 0.28, 0.36, 0.44, 0.52, 0.60, 0.68, 0.76, 0.84]):
+        pts.append((w * xx, h * (0.08 if i % 2 == 0 else 0.30)))
     d.line(pts, fill=RED, width=3, joint='curve')
+    # three buildings: two upright, one tilted + cracked
+    d.polygon([(w * 0.06, h * 0.72), (w * 0.08, h * 0.34), (w * 0.22, h * 0.34), (w * 0.20, h * 0.72)], fill=NAVY)
+    d.polygon([(w * 0.26, h * 0.72), (w * 0.30, h * 0.42), (w * 0.42, h * 0.48), (w * 0.38, h * 0.72)], fill=NAVY2)
+    d.polygon([(w * 0.48, h * 0.72), (w * 0.52, h * 0.26), (w * 0.64, h * 0.32), (w * 0.60, h * 0.72)], fill=RED)
+    d.line([(w * 0.56, h * 0.32), (w * 0.54, h * 0.44), (w * 0.58, h * 0.52), (w * 0.55, h * 0.64)], fill=(255, 255, 255), width=2)
+    # lit windows
+    for (wx, wy) in [(w * 0.11, h * 0.42), (w * 0.14, h * 0.56), (w * 0.32, h * 0.52), (w * 0.36, h * 0.62), (w * 0.54, h * 0.40), (w * 0.56, h * 0.56)]:
+        d.rectangle([wx, wy, wx + 6, wy + 6], fill=GOLD)
+    # ground crack
+    d.line([(w * 0.02, h * 0.74), (w * 0.16, h * 0.80), (w * 0.30, h * 0.74), (w * 0.46, h * 0.82), (w * 0.62, h * 0.76), (w * 0.78, h * 0.84)], fill=(40, 30, 20), width=2)
+    # big M5.0 label (red on the light background, bottom-right)
+    f_big = font(F_SERIF_B, max(14, int(h * 0.30)))
+    d.text((w * 0.70, h * 0.58), 'M5.0', font=f_big, fill=RED)
     return im
 
 def ill_kunar(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # schoolhouse + blast burst
-    d.rectangle([w*0.08, h*0.42, w*0.52, h*0.86], fill=(200, 170, 120), outline=(120, 90, 50), width=2)
-    d.polygon([(w*0.04, h*0.44), (w*0.30, h*0.20), (w*0.56, h*0.44)], fill=RED)
-    d.rectangle([w*0.26, h*0.62, w*0.34, h*0.86], fill=(90, 60, 30))
-    for wx in (w*0.14, w*0.40):
-        d.rectangle([wx, h*0.50, wx+w*0.08, h*0.58], fill=(180, 220, 240), outline=(90,60,30), width=1)
-    # burst
-    cx, cy, r = w*0.76, h*0.34, w*0.16
+    # mountains + ground
+    d.rectangle([0, 0, w, h * 0.66], fill=(190, 220, 235))
+    d.polygon([(0, h * 0.66), (w * 0.14, h * 0.30), (w * 0.28, h * 0.66)], fill=(140, 150, 160))
+    d.polygon([(w * 0.20, h * 0.66), (w * 0.36, h * 0.38), (w * 0.52, h * 0.66)], fill=(120, 132, 144))
+    d.rectangle([0, h * 0.66, w, h], fill=(170, 150, 110))
+    # schoolhouse: roof, walls, door, windows, flag
+    d.polygon([(w * 0.04, h * 0.52), (w * 0.24, h * 0.32), (w * 0.44, h * 0.52)], fill=RED)
+    d.rectangle([w * 0.07, h * 0.52, w * 0.41, h * 0.88], fill=(222, 196, 140), outline=(120, 90, 50), width=2)
+    d.rectangle([w * 0.21, h * 0.68, w * 0.27, h * 0.88], fill=(90, 60, 30))
+    for wx in (w * 0.11, w * 0.32):
+        d.rectangle([wx, h * 0.58, wx + w * 0.06, h * 0.68], fill=(180, 220, 240), outline=(90, 60, 30), width=1)
+    d.line([(w * 0.46, h * 0.32), (w * 0.46, h * 0.14)], fill=(60, 60, 60), width=2)
+    d.polygon([(w * 0.46, h * 0.14), (w * 0.56, h * 0.17), (w * 0.46, h * 0.21)], fill=(31, 110, 60))
+    # blast starburst
+    cx, cy, r = w * 0.74, h * 0.24, w * 0.10
     pts = []
     for i in range(16):
-        ang = math.radians(i*22.5)
-        rr = r if i % 2 == 0 else r*0.55
-        pts.append((cx + rr*math.cos(ang), cy + rr*math.sin(ang)))
+        ang = math.radians(i * 22.5)
+        rr = r if i % 2 == 0 else r * 0.55
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
     d.polygon(pts, fill=GOLD, outline=(200, 120, 20))
-    d.ellipse([cx-r*0.4, cy-r*0.4, cx+r*0.4, cy+r*0.4], fill=RED)
+    d.ellipse([cx - r * 0.4, cy - r * 0.4, cx + r * 0.4, cy + r * 0.4], fill=RED)
+    # debris dots + smoke
+    for (dx, dy) in [(w * 0.60, h * 0.10), (w * 0.66, h * 0.05), (w * 0.86, h * 0.10), (w * 0.58, h * 0.42), (w * 0.88, h * 0.44)]:
+        d.ellipse([dx - 3, dy - 3, dx + 3, dy + 3], fill=(90, 80, 70))
+    d.ellipse([w * 0.62, h * 0.02, w * 0.70, h * 0.08], fill=(220, 220, 220))
+    # casualty numbers, stacked vertically (never run together), inside the layer
+    f_n = font(F_SANS_B, max(10, int(h * 0.16)))
+    d.text((w * 0.58, h * 0.56), '10 dead', font=f_n, fill=RED)
+    d.text((w * 0.58, h * 0.56 + f_n.getbbox('10 dead')[3] + 2), '110 hurt', font=f_n, fill=RED)
     return im
 
 def ill_wedding(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # arch + two rings + burst
-    d.arc([w*0.10, h*0.18, w*0.62, h*0.90], 180, 360, fill=NAVY, width=6)
-    d.arc([w*0.16, h*0.26, w*0.56, h*0.90], 180, 360, fill=GOLD, width=4)
-    d.ellipse([w*0.14, h*0.52, w*0.34, h*0.72], outline=GOLD, width=5)
-    d.ellipse([w*0.30, h*0.52, w*0.50, h*0.72], outline=GOLD, width=5)
-    cx, cy, r = w*0.82, h*0.26, w*0.11
+    # sky + ground
+    d.rectangle([0, 0, w, h * 0.70], fill=(200, 225, 235))
+    d.rectangle([0, h * 0.70, w, h], fill=(140, 170, 120))
+    # wedding hall: arched roof, walls, door, windows
+    d.polygon([(w * 0.06, h * 0.70), (w * 0.06, h * 0.34), (w * 0.24, h * 0.16), (w * 0.42, h * 0.34), (w * 0.42, h * 0.70)], fill=(250, 244, 228), outline=(150, 120, 80), width=2)
+    d.arc([w * 0.10, h * 0.22, w * 0.38, h * 0.70], 180, 360, fill=RED, width=3)
+    d.rectangle([w * 0.20, h * 0.52, w * 0.28, h * 0.70], fill=(120, 80, 40))
+    for wx in (w * 0.10, w * 0.32):
+        d.rectangle([wx, h * 0.44, wx + w * 0.05, h * 0.54], fill=(180, 220, 240), outline=(120, 80, 40), width=1)
+    # string lights along the arch
+    for i, xx in enumerate([0.12, 0.18, 0.24, 0.30, 0.36]):
+        d.ellipse([w * xx - 2, h * 0.26 - 2, w * xx + 2, h * 0.26 + 2], fill=GOLD if i % 2 == 0 else RED)
+    # two interlocked gold rings
+    d.ellipse([w * 0.50, h * 0.44, w * 0.66, h * 0.66], outline=GOLD, width=5)
+    d.ellipse([w * 0.60, h * 0.44, w * 0.76, h * 0.66], outline=GOLD, width=5)
+    # flowers at the base
+    for (fx, fy, col) in [(w * 0.50, h * 0.74, (220, 90, 130)), (w * 0.56, h * 0.78, (240, 120, 140)), (w * 0.64, h * 0.74, (255, 200, 60)), (w * 0.72, h * 0.78, (220, 90, 130))]:
+        d.ellipse([fx - 4, fy - 4, fx + 4, fy + 4], fill=col)
+    # explosion burst top-right
+    cx, cy, r = w * 0.88, h * 0.22, w * 0.09
     pts = []
     for i in range(12):
-        ang = math.radians(i*30)
-        rr = r if i % 2 == 0 else r*0.55
-        pts.append((cx + rr*math.cos(ang), cy + rr*math.sin(ang)))
+        ang = math.radians(i * 30)
+        rr = r if i % 2 == 0 else r * 0.55
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
     d.polygon(pts, fill=RED)
+    d.ellipse([cx - r * 0.4, cy - r * 0.4, cx + r * 0.4, cy + r * 0.4], fill=GOLD)
+    # casualty numbers
+    f_big = font(F_SERIF_B, max(14, int(h * 0.30)))
+    d.text((w * 0.78, h * 0.56), '21', font=f_big, fill=NAVY)
+    f_sm = font(F_SANS_B, max(9, int(h * 0.14)))
+    d.text((w * 0.78, h * 0.56 + f_big.getbbox('21')[3] + 1), '5 kids', font=f_sm, fill=RED)
     return im
 
 def ill_saudi(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # shield with check + incoming missile
-    cx, cy = w*0.34, h*0.48
-    d.polygon([(cx-w*0.22, cy-h*0.30), (cx+w*0.22, cy-h*0.30), (cx+w*0.22, cy+h*0.08),
-               (cx, cy+h*0.36), (cx-w*0.22, cy+h*0.08)], fill=TEAL, outline=NAVY, width=2)
-    d.line([(cx-w*0.12, cy), (cx-w*0.03, cy+h*0.12), (cx+w*0.14, cy-h*0.16)], fill=(255,255,255), width=5)
-    # missile
-    mx, my = w*0.82, h*0.22
-    d.polygon([(mx-26, my-6), (mx+8, my), (mx-26, my+6)], fill=(60,60,60))
-    d.rectangle([mx-52, my-5, mx-26, my+5], fill=(120,120,120))
-    d.line([(mx-52, my), (mx-72, my-12)], fill=GOLD, width=3)
-    d.line([(mx-52, my), (mx-72, my+12)], fill=GOLD, width=3)
-    # burst where intercepted
-    bx, by, r = w*0.62, h*0.42, w*0.07
+    # night sky + ground
+    d.rectangle([0, 0, w, h], fill=(18, 28, 52))
+    d.rectangle([0, h * 0.78, w, h], fill=(40, 36, 30))
+    # stars + crescent moon
+    for (sx, sy) in [(w * 0.08, h * 0.10), (w * 0.20, h * 0.06), (w * 0.38, h * 0.12), (w * 0.62, h * 0.06), (w * 0.78, h * 0.12), (w * 0.94, h * 0.08)]:
+        d.ellipse([sx - 2, sy - 2, sx + 2, sy + 2], fill=(255, 255, 255))
+    d.ellipse([w * 0.46, h * 0.04, w * 0.54, h * 0.04 + w * 0.08], fill=(255, 226, 130))
+    d.ellipse([w * 0.48, h * 0.05, w * 0.56, h * 0.05 + w * 0.08], fill=(18, 28, 52))
+    # Riyadh skyline: Kingdom Centre (arch top), Al Faisaliah (ball top), blocks
+    d.rectangle([w * 0.06, h * 0.42, w * 0.18, h * 0.78], fill=(70, 80, 110))
+    d.polygon([(w * 0.06, h * 0.42), (w * 0.12, h * 0.30), (w * 0.18, h * 0.42)], fill=(70, 80, 110))
+    d.rectangle([w * 0.10, h * 0.32, w * 0.14, h * 0.40], fill=(18, 28, 52))
+    d.rectangle([w * 0.22, h * 0.50, w * 0.30, h * 0.78], fill=(90, 100, 130))
+    d.ellipse([w * 0.24, h * 0.44, w * 0.28, h * 0.50], fill=(200, 200, 210))
+    d.rectangle([w * 0.34, h * 0.58, w * 0.44, h * 0.78], fill=(60, 70, 100))
+    # lit windows
+    for (wx, wy) in [(w * 0.09, h * 0.50), (w * 0.13, h * 0.60), (w * 0.25, h * 0.56), (w * 0.27, h * 0.66), (w * 0.37, h * 0.64), (w * 0.40, h * 0.70)]:
+        d.rectangle([wx, wy, wx + 4, wy + 4], fill=GOLD)
+    # two incoming missiles (red, diving)
+    for (mx, my, ang) in [(w * 0.72, h * 0.22, -30), (w * 0.88, h * 0.30, -45)]:
+        d.polygon([(mx - 14, my - 4), (mx + 4, my), (mx - 14, my + 4)], fill=(200, 60, 40))
+        d.rectangle([mx - 26, my - 3, mx - 14, my + 3], fill=(150, 40, 30))
+    # Patriot interceptor going up + smoke trail
+    ix, iy = w * 0.58, h * 0.52
+    d.polygon([(ix, iy - 14), (ix + 6, iy + 4), (ix - 6, iy + 4)], fill=(255, 255, 255))
+    d.rectangle([ix - 3, iy + 4, ix + 3, iy + 12], fill=(200, 200, 200))
+    for i, (tx, ty) in enumerate([(w * 0.56, h * 0.68), (w * 0.54, h * 0.76), (w * 0.52, h * 0.84)]):
+        d.ellipse([tx - 3, ty - 3, tx + 3, ty + 3], fill=(180, 180, 180))
+    # interception burst
+    bx, by, r = w * 0.70, h * 0.38, w * 0.06
     pts = []
     for i in range(10):
-        ang = math.radians(i*36)
-        rr = r if i % 2 == 0 else r*0.5
-        pts.append((bx + rr*math.cos(ang), by + rr*math.sin(ang)))
+        a2 = math.radians(i * 36)
+        rr = r if i % 2 == 0 else r * 0.5
+        pts.append((bx + rr * math.cos(a2), by + rr * math.sin(a2)))
     d.polygon(pts, fill=GOLD)
+    # small shield
+    sx, sy = w * 0.92, h * 0.72
+    d.polygon([(sx - 10, sy - 12), (sx + 10, sy - 12), (sx + 10, sy + 2), (sx, sy + 14), (sx - 10, sy + 2)], fill=TEAL, outline=(255, 255, 255), width=1)
+    d.line([(sx - 5, sy - 2), (sx - 1, sy + 4), (sx + 6, sy - 6)], fill=(255, 255, 255), width=2)
     return im
 
 def ill_netanyahu(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # two figures + podium + handshake
-    for fx, col in ((w*0.24, NAVY), (w*0.62, RED)):
-        d.ellipse([fx-13, h*0.18, fx+13, h*0.18+26], fill=(232, 190, 150))
-        d.polygon([(fx-20, h*0.86), (fx-16, h*0.42), (fx+16, h*0.42), (fx+20, h*0.86)], fill=col)
-        d.rectangle([fx-4, h*0.42, fx+4, h*0.60], fill=(255,255,255))
-    # handshake
-    d.ellipse([w*0.40, h*0.52, w*0.50, h*0.62], fill=(232, 190, 150))
-    # podium
-    d.rectangle([w*0.30, h*0.66, w*0.60, h*0.72], fill=NAVY2)
-    d.rectangle([w*0.34, h*0.72, w*0.56, h*0.88], fill=NAVY)
-    # flags
-    d.rectangle([w*0.06, h*0.10, w*0.18, h*0.20], fill=(255,255,255), outline=NAVY, width=2)
-    d.line([(w*0.06, h*0.15), (w*0.18, h*0.15)], fill=NAVY, width=2)
-    d.line([(w*0.06, h*0.10), (w*0.18, h*0.20)], fill=NAVY, width=1)
+    # sky + ground + Knesset silhouette (background)
+    d.rectangle([0, 0, w, h * 0.70], fill=(190, 220, 235))
+    d.rectangle([0, h * 0.70, w, h], fill=(150, 140, 120))
+    kx = w * 0.50
+    d.pieslice([kx - w * 0.20, h * 0.06, kx + w * 0.20, h * 0.44], 180, 360, fill=(120, 140, 170))
+    for i in range(4):
+        x0 = kx - w * 0.17 + i * w * 0.09
+        d.rectangle([x0, h * 0.36, x0 + w * 0.03, h * 0.58], fill=(200, 210, 220))
+    d.rectangle([kx - w * 0.20, h * 0.58, kx + w * 0.20, h * 0.62], fill=(120, 140, 170))
+    # Israeli flag (left)
+    fx, fy = w * 0.05, h * 0.08
+    d.rectangle([fx, fy, fx + w * 0.20, fy + h * 0.20], fill=(255, 255, 255), outline=NAVY, width=2)
+    d.rectangle([fx, fy + 2, fx + w * 0.20, fy + 6], fill=(30, 80, 180))
+    d.rectangle([fx, fy + h * 0.20 - 6, fx + w * 0.20, fy + h * 0.20 - 2], fill=(30, 80, 180))
+    # Star of David (two triangles)
+    scx, scy, sr = fx + w * 0.10, fy + h * 0.10, w * 0.035
+    d.polygon([(scx, scy - sr), (scx - sr * 0.9, scy + sr * 0.7), (scx + sr * 0.9, scy + sr * 0.7)], outline=(30, 80, 180), width=2)
+    d.polygon([(scx, scy + sr), (scx - sr * 0.9, scy - sr * 0.7), (scx + sr * 0.9, scy - sr * 0.7)], outline=(30, 80, 180), width=2)
+    # two figures shaking hands
+    for fx2, col in ((w * 0.28, NAVY), (w * 0.66, (90, 90, 90))):
+        d.ellipse([fx2 - 9, h * 0.42, fx2 + 9, h * 0.42 + 18], fill=(232, 190, 150))
+        d.polygon([(fx2 - 15, h * 0.90), (fx2 - 12, h * 0.60), (fx2 + 12, h * 0.60), (fx2 + 15, h * 0.90)], fill=col)
+        d.rectangle([fx2 - 3, h * 0.60, fx2 + 3, h * 0.72], fill=(255, 255, 255))
+    d.ellipse([w * 0.44, h * 0.64, w * 0.52, h * 0.72], fill=(232, 190, 150))
+    # podium + mic + paper
+    d.rectangle([w * 0.36, h * 0.74, w * 0.60, h * 0.80], fill=NAVY2)
+    d.rectangle([w * 0.39, h * 0.80, w * 0.57, h * 0.94], fill=NAVY)
+    d.line([(w * 0.58, h * 0.74), (w * 0.62, h * 0.62)], fill=(60, 60, 60), width=2)
+    d.ellipse([w * 0.60, h * 0.58, w * 0.64, h * 0.62], fill=(60, 60, 60))
+    d.rectangle([w * 0.40, h * 0.68, w * 0.48, h * 0.73], fill=(255, 255, 255), outline=(150, 150, 150))
     return im
 
 def ill_france(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # marchers + banner
-    d.rectangle([w*0.08, h*0.14, w*0.92, h*0.34], fill=RED)
-    d.text((w*0.12, h*0.18), 'MARCHE', font=font(F_SANS_B, max(10, int(h*0.12))), fill=(255,255,255))
-    for i, col in enumerate((NAVY, NAVY2, TEAL, RED, GOLD)):
-        x = w*(0.14 + i*0.16)
-        d.ellipse([x-9, h*0.44, x+9, h*0.44+18], fill=(232, 190, 150))
-        d.polygon([(x-14, h*0.86), (x-11, h*0.60), (x+11, h*0.60), (x+14, h*0.86)], fill=col)
-        d.line([(x+11, h*0.62), (x+24, h*0.50)], fill=(232, 190, 150), width=4)
-    # placard
-    d.rectangle([w*0.70, h*0.30, w*0.88, h*0.44], fill=(255,255,255), outline=NAVY, width=2)
-    d.line([(w*0.79, h*0.44), (w*0.79, h*0.58)], fill=NAVY, width=2)
+    # sky + ground
+    d.rectangle([0, 0, w, h * 0.72], fill=(190, 220, 235))
+    d.rectangle([0, h * 0.72, w, h], fill=(150, 140, 120))
+    # red banner with 44,500 (top)
+    f_rb = font(F_SANS_B, max(11, int(h * 0.20)))
+    rb = '44,500'
+    rw = f_rb.getlength(rb) + 12
+    d.rectangle([w * 0.52, h * 0.04, w * 0.52 + rw, h * 0.04 + f_rb.getbbox('44,500')[3] + 8], fill=RED)
+    d.text((w * 0.52 + 6, h * 0.05), rb, font=f_rb, fill=(255, 255, 255))
+    f_cap = font(F_SANS, max(8, int(h * 0.12)))
+    d.text((w * 0.52, h * 0.04 + f_rb.getbbox('44,500')[3] + 10), 'Paris 12,500', font=f_cap, fill=NAVY)
+    # Eiffel Tower (left): legs + crossbars + spire
+    tx = w * 0.16
+    d.line([(tx - w * 0.10, h * 0.72), (tx, h * 0.10)], fill=(120, 90, 60), width=4)
+    d.line([(tx + w * 0.10, h * 0.72), (tx, h * 0.10)], fill=(120, 90, 60), width=4)
+    for yy in (h * 0.52, h * 0.38, h * 0.26):
+        d.line([(tx - w * 0.07, yy), (tx + w * 0.07, yy)], fill=(120, 90, 60), width=3)
+    d.line([(tx, h * 0.10), (tx, h * 0.04)], fill=(120, 90, 60), width=3)
+    # 7 protesters (row, varied colours)
+    for i, col in enumerate((NAVY, NAVY2, TEAL, RED, GOLD, (120, 70, 140), (90, 140, 60))):
+        x = w * (0.38 + i * 0.085)
+        d.ellipse([x - 6, h * 0.50, x + 6, h * 0.50 + 12], fill=(232, 190, 150))
+        d.polygon([(x - 9, h * 0.90), (x - 7, h * 0.62), (x + 7, h * 0.62), (x + 9, h * 0.90)], fill=col)
+    # 2 placards held up
+    for px in (w * 0.46, w * 0.72):
+        d.rectangle([px - 12, h * 0.30, px + 12, h * 0.44], fill=(255, 255, 255), outline=NAVY, width=2)
+        d.line([(px, h * 0.44), (px, h * 0.56)], fill=NAVY, width=2)
+        d.line([(px - 8, h * 0.37), (px + 8, h * 0.37)], fill=RED, width=2)
     return im
 
 def ill_blackfriday(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # shopping bag with $
-    d.polygon([(w*0.14, h*0.30), (w*0.78, h*0.30), (w*0.70, h*0.90), (w*0.22, h*0.90)], fill=GOLD, outline=(150,110,10), width=2)
-    d.arc([w*0.32, h*0.12, w*0.60, h*0.44], 180, 360, fill=(90,60,10), width=4)
-    d.text((w*0.36, h*0.46), '$', font=font(F_SANS_B, max(16, int(h*0.30))), fill=(255,255,255))
-    # small price tag
-    d.polygon([(w*0.74, h*0.14), (w*0.94, h*0.14), (w*0.94, h*0.30), (w*0.74, h*0.30)], fill=RED)
-    d.text((w*0.77, h*0.17), 'SALE', font=font(F_SANS_B, max(8, int(h*0.10))), fill=(255,255,255))
+    # background
+    d.rectangle([0, 0, w, h], fill=(240, 238, 228))
+    # rising bar chart (left)
+    d.line([(w * 0.06, h * 0.78), (w * 0.40, h * 0.78)], fill=NAVY, width=2)
+    d.line([(w * 0.06, h * 0.78), (w * 0.06, h * 0.30)], fill=NAVY, width=2)
+    for i, bh in enumerate([0.14, 0.24, 0.36, 0.48]):
+        x0 = w * (0.09 + i * 0.08)
+        d.rectangle([x0, h * 0.78 - h * bh, x0 + w * 0.05, h * 0.78], fill=TEAL if i < 3 else GOLD)
+    d.line([(w * 0.08, h * 0.60), (w * 0.16, h * 0.50), (w * 0.24, h * 0.40), (w * 0.33, h * 0.28)], fill=RED, width=2)
+    # laptop with cart icon (centre)
+    d.rectangle([w * 0.44, h * 0.26, w * 0.72, h * 0.62], fill=(40, 40, 48), outline=(20, 20, 20), width=2)
+    d.rectangle([w * 0.46, h * 0.28, w * 0.70, h * 0.60], fill=(200, 225, 240))
+    d.rectangle([w * 0.40, h * 0.62, w * 0.76, h * 0.68], fill=(60, 60, 68))
+    # cart on screen
+    d.polygon([(w * 0.50, h * 0.34), (w * 0.66, h * 0.34), (w * 0.63, h * 0.50), (w * 0.53, h * 0.50)], fill=NAVY)
+    d.ellipse([w * 0.54, h * 0.52, w * 0.56, h * 0.54], fill=NAVY)
+    d.ellipse([w * 0.60, h * 0.52, w * 0.62, h * 0.54], fill=NAVY)
+    # two shopping bags (right)
+    for bx, col in ((w * 0.76, GOLD), (w * 0.86, RED)):
+        d.polygon([(bx, h * 0.44), (bx + w * 0.10, h * 0.44), (bx + w * 0.08, h * 0.80), (bx + w * 0.02, h * 0.80)], fill=col, outline=(120, 80, 10), width=1)
+        d.arc([bx + w * 0.02, h * 0.32, bx + w * 0.08, h * 0.50], 180, 360, fill=(90, 60, 10), width=2)
+    # SALE tag
+    d.polygon([(w * 0.06, h * 0.08), (w * 0.22, h * 0.08), (w * 0.22, h * 0.20), (w * 0.06, h * 0.20)], fill=RED)
+    d.text((w * 0.08, h * 0.10), 'SALE', font=font(F_SANS_B, max(8, int(h * 0.11))), fill=(255, 255, 255))
+    # big $13.1B label
+    f_big = font(F_SERIF_B, max(13, int(h * 0.26)))
+    d.text((w * 0.44, h * 0.72), '$13.1B', font=f_big, fill=NAVY)
     return im
 
 def ill_macys(w, h):
     im = layer(w, h); d = ImageDraw.Draw(im)
-    # big balloon + star + confetti
-    d.ellipse([w*0.10, h*0.08, w*0.62, h*0.62], fill=RED, outline=(140,40,25), width=2)
-    d.ellipse([w*0.20, h*0.16, w*0.32, h*0.30], fill=(255,255,255))
-    d.line([(w*0.36, h*0.62), (w*0.30, h*0.88)], fill=(90,60,10), width=2)
-    d.line([(w*0.36, h*0.62), (w*0.44, h*0.88)], fill=(90,60,10), width=2)
-    sx, sy, r = w*0.80, h*0.24, w*0.12
+    # sky + street + background buildings
+    d.rectangle([0, 0, w, h * 0.66], fill=(190, 220, 235))
+    d.rectangle([0, h * 0.66, w, h], fill=(120, 120, 125))
+    for bx in (w * 0.02, w * 0.86):
+        d.rectangle([bx, h * 0.30, bx + w * 0.12, h * 0.66], fill=(150, 155, 165))
+        for wy in (h * 0.36, h * 0.46, h * 0.56):
+            d.rectangle([bx + 4, wy, bx + w * 0.05, wy + 5], fill=GOLD)
+            d.rectangle([bx + w * 0.07, wy, bx + w * 0.11, wy + 5], fill=GOLD)
+    # three balloons with strings
+    for (cx, cy, r, col) in [(w * 0.30, h * 0.26, w * 0.11, RED), (w * 0.52, h * 0.18, w * 0.09, (40, 110, 180)), (w * 0.70, h * 0.28, w * 0.08, GOLD)]:
+        d.ellipse([cx - r, cy - r * 1.15, cx + r, cy + r * 1.15], fill=col, outline=(120, 40, 25), width=2)
+        d.ellipse([cx - r * 0.5, cy - r * 0.8, cx - r * 0.1, cy - r * 0.3], fill=(255, 255, 255))
+        d.line([(cx, cy + r * 1.15), (cx - 6, h * 0.66)], fill=(90, 60, 10), width=2)
+    # gold star balloon accent
+    sx, sy, r = w * 0.88, h * 0.12, w * 0.05
     pts = []
     for i in range(10):
-        ang = math.radians(-90 + i*36)
-        rr = r if i % 2 == 0 else r*0.45
-        pts.append((sx + rr*math.cos(ang), sy + rr*math.sin(ang)))
+        ang = math.radians(-90 + i * 36)
+        rr = r if i % 2 == 0 else r * 0.45
+        pts.append((sx + rr * math.cos(ang), sy + rr * math.sin(ang)))
     d.polygon(pts, fill=GOLD)
-    for (cx, cy, col) in [(w*0.12, h*0.72, TEAL), (w*0.88, h*0.62, NAVY), (w*0.70, h*0.82, RED), (w*0.94, h*0.86, GOLD)]:
-        d.ellipse([cx-4, cy-4, cx+4, cy+4], fill=col)
-    return im
-
-def ill_davis(w, h):
-    im = layer(w, h); d = ImageDraw.Draw(im)
-    # tennis court + ball + trophy
-    d.rectangle([w*0.06, h*0.22, w*0.62, h*0.88], fill=TEAL, outline=(255,255,255), width=2)
-    d.line([(w*0.34, h*0.22), (w*0.34, h*0.88)], fill=(255,255,255), width=2)
-    d.line([(w*0.06, h*0.55), (w*0.62, h*0.55)], fill=(255,255,255), width=2)
-    d.ellipse([w*0.70, h*0.14, w*0.92, h*0.36], fill=(180, 220, 60), outline=(120,160,30), width=2)
-    d.arc([w*0.74, h*0.18, w*0.84, h*0.32], 200, 340, fill=(255,255,255), width=2)
-    # trophy
-    tx, ty = w*0.80, h*0.58
-    d.polygon([(tx-14, ty-14), (tx+14, ty-14), (tx+8, ty+8), (tx-8, ty+8)], fill=GOLD)
-    d.rectangle([tx-4, ty+8, tx+4, ty+18], fill=GOLD)
-    d.rectangle([tx-12, ty+18, tx+12, ty+22], fill=GOLD)
-    d.arc([tx-24, ty-12, tx-12, ty+4], 90, 270, fill=GOLD, width=3)
-    d.arc([tx+12, ty-12, tx+24, ty+4], 270, 90, fill=GOLD, width=3)
-    return im
-
-def ill_qatar(w, h):
-    im = layer(w, h); d = ImageDraw.Draw(im)
-    # race car + checkered flag
-    d.rectangle([w*0.06, h*0.50, w*0.66, h*0.68], fill=RED, outline=(120,30,20), width=2)
-    d.polygon([(w*0.24, h*0.50), (w*0.32, h*0.34), (w*0.50, h*0.34), (w*0.56, h*0.50)], fill=NAVY)
-    d.rectangle([w*0.34, h*0.38, w*0.46, h*0.48], fill=(180, 220, 240))
-    for wx in (w*0.18, w*0.54):
-        d.ellipse([wx-11, h*0.62, wx+11, h*0.84], fill=(20,20,20))
-        d.ellipse([wx-4, h*0.69, wx+4, h*0.77], fill=(160,160,160))
-    d.line([(w*0.68, h*0.50), (w*0.68, h*0.70)], fill=(90,60,10), width=3)
-    # checkered flag
-    fx, fy, s = w*0.70, h*0.16, max(6, int(w*0.055))
-    for r in range(3):
-        for c in range(4):
-            col = (20,20,20) if (r+c) % 2 == 0 else (255,255,255)
-            d.rectangle([fx+c*s, fy+r*s, fx+(c+1)*s, fy+(r+1)*s], fill=col, outline=(100,100,100), width=1)
+    # confetti
+    for (cx, cy, col) in [(w * 0.10, h * 0.20, TEAL), (w * 0.44, h * 0.10, RED), (w * 0.62, h * 0.44, GOLD), (w * 0.80, h * 0.50, NAVY), (w * 0.94, h * 0.60, TEAL), (w * 0.20, h * 0.56, GOLD)]:
+        d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=col)
+    # street crowd
+    for i, col in enumerate((NAVY, RED, TEAL, GOLD, NAVY2)):
+        x = w * (0.24 + i * 0.13)
+        d.ellipse([x - 6, h * 0.70, x + 6, h * 0.70 + 11], fill=(232, 190, 150))
+        d.polygon([(x - 9, h * 0.98), (x - 7, h * 0.80), (x + 7, h * 0.80), (x + 9, h * 0.98)], fill=col)
+    # big 100th label
+    f_big = font(F_SERIF_B, max(13, int(h * 0.26)))
+    d.text((w * 0.04, h * 0.68), '100th', font=f_big, fill=(255, 255, 255))
     return im
 
 ILLUSTRATIONS = {
     1: ill_taiwan, 2: ill_falklands, 3: ill_victoria, 4: ill_quake, 5: ill_kunar,
     6: ill_wedding, 7: ill_saudi, 8: ill_netanyahu, 9: ill_france, 10: ill_blackfriday,
-    11: ill_macys, 12: ill_davis, 13: ill_qatar,
+    11: ill_macys,
 }
 
 # ---------- map ----------
@@ -470,7 +624,14 @@ def draw_map(img, x0, y0, w, h):
         d.ellipse([px - r, py - r, px + r, py + r], fill=RED, outline=(255, 255, 255), width=2)
         fnt = font(F_SANS_B, 10)
         tw = fnt.getlength(str(num))
-        d.text((px - tw / 2, py - 6), str(num), font=fnt, fill=(255, 255, 255))
+        if num == 42:
+            # Rakhine dot (~3px from Moe Bye dot 6): number goes BELOW the merged
+            # blob in the SE Asia region colour, with a white halo so it reads
+            # on both land and sea.
+            d.text((px - tw / 2, py + 10), str(num), font=fnt, fill=REGION_COLORS['SE ASIA'],
+                   stroke_width=2, stroke_fill=(255, 255, 255))
+        else:
+            d.text((px - tw / 2, py - 6), str(num), font=fnt, fill=(255, 255, 255))
     img.paste(lay, (x0, y0), lay)
 
 # ---------- layout ----------
@@ -524,7 +685,7 @@ def draw():
     # ---- numbers strip (navy) ----
     NH = 56
     d.rectangle([MX, y, W - MX, y + NH], fill=NAVY)
-    nums = [('41', 'STORIES'), ('10', 'REGIONS'), ('1.7B', 'BARRELS'),
+    nums = [('42', 'STORIES'), ('10', 'REGIONS'), ('1.7B', 'BARRELS'),
             ('5.0', 'QUAKE'), ('$13.1B', 'BLACK FRI'), ('7.43M', 'YES VOTES')]
     seg = (W - 2 * MX) / len(nums)
     for i, (big, small) in enumerate(nums):
@@ -584,70 +745,40 @@ def draw():
         sw = f_sr.getlength(src)
         d.text((x + hw - 8 - sw, byy + 2), src, font=f_sr, fill=MUTED)
     y += HEROH + GAP
-    # ---- 6 icon panels (one row) ----
-    ICONH = 164
-    iw = (W - 2 * MX - 5 * 8) // 6
-    for i, st in enumerate(STORIES[3:9]):
-        num, head, deck, region, status, src, _dot = st
-        x = MX + i * (iw + 8)
-        d.rectangle([x, y, x + iw, y + ICONH], fill=PANEL, outline=RULE, width=1)
-        ill_h = 62
-        ill = ILLUSTRATIONS[num](iw - 12, ill_h)
-        img.paste(ill, (x + 6, y + 6), ill)
-        r = 10
-        bx, by = x + 12, y + 12
-        d.ellipse([bx - r, by - r, bx + r, by + r], fill=RED, outline=(255, 255, 255), width=2)
-        f_nb = font(F_SANS_B, 11)
-        tw = f_nb.getlength(str(num))
-        d.text((bx - tw / 2, by - 6), str(num), font=f_nb, fill=(255, 255, 255))
-        ty = y + 6 + ill_h + 4
-        f_h = fit_font(F_SANS_B, head, iw - 12, 12)
-        lines = fit_lines(head, f_h, iw - 12, 3)
-        ly = ty
-        for ln in lines:
-            d.text((x + 6, ly), ln, font=f_h, fill=INK)
-            ly += 14
-        f_dk = font(F_SANS, 9)
-        dl = fit_lines(deck, f_dk, iw - 12, 2)
-        for ln in dl:
-            d.text((x + 6, ly), ln, font=f_dk, fill=MUTED)
-            ly += 12
-        f_tg = font(F_SANS_B, 8)
-        byy = y + ICONH - 18
-        tag(d, x + 6, byy, region, (255, 255, 255), REGION_COLORS[region], f_tg)
-    y += ICONH + GAP
-    # ---- 4 extra scenes (one row, horizontal: illustration left, text right) ----
-    SCEH = 116
-    sw_ = (W - 2 * MX - 3 * 8) // 4
-    for i, st in enumerate(STORIES[9:13]):
-        num, head, deck, region, status, src, _dot = st
-        x = MX + i * (sw_ + 8)
-        d.rectangle([x, y, x + sw_, y + SCEH], fill=PANEL, outline=RULE, width=1)
-        ill_w = 84
-        ill = ILLUSTRATIONS[num](ill_w - 8, SCEH - 30)
-        img.paste(ill, (x + 4, y + 22), ill)
-        r = 10
-        bx, by = x + 12, y + 12
-        d.ellipse([bx - r, by - r, bx + r, by + r], fill=RED, outline=(255, 255, 255), width=2)
-        f_nb = font(F_SANS_B, 11)
-        tw = f_nb.getlength(str(num))
-        d.text((bx - tw / 2, by - 6), str(num), font=f_nb, fill=(255, 255, 255))
-        tx = x + ill_w + 4
-        tw_ = sw_ - ill_w - 12
-        f_h = fit_font(F_SANS_B, head, tw_, 12)
-        lines = fit_lines(head, f_h, tw_, 3)
-        ly = y + 10
-        for ln in lines:
-            d.text((tx, ly), ln, font=f_h, fill=INK)
-            ly += 14
-        f_dk = font(F_SANS, 10)
-        dl = fit_lines(deck, f_dk, tw_, 3)
-        for ln in dl:
-            d.text((tx, ly), ln, font=f_dk, fill=MUTED)
-            ly += 13
-        f_tg = font(F_SANS_B, 8)
-        tag(d, tx, y + SCEH - 18, region, (255, 255, 255), REGION_COLORS[region], f_tg)
-    y += SCEH + GAP
+    # ---- 8 scenes below the top heroes: two rows of 4 (4+4) ----
+    def scene_row(stories, y, row_h):
+        sw2 = (W - 2 * MX - 3 * 8) // 4
+        ill_h = 72
+        for i, st in enumerate(stories):
+            num, head, deck, region, status, src, _dot = st
+            x = MX + i * (sw2 + 8)
+            d.rectangle([x, y, x + sw2, y + row_h], fill=PANEL, outline=RULE, width=1)
+            ill = ILLUSTRATIONS[num](sw2 - 12, ill_h)
+            img.paste(ill, (x + 6, y + 6), ill)
+            r = 10
+            bx, by = x + 12, y + 12
+            d.ellipse([bx - r, by - r, bx + r, by + r], fill=RED, outline=(255, 255, 255), width=2)
+            f_nb = font(F_SANS_B, 11)
+            tw = f_nb.getlength(str(num))
+            d.text((bx - tw / 2, by - 6), str(num), font=f_nb, fill=(255, 255, 255))
+            ty = y + 6 + ill_h + 4
+            f_h = fit_font(F_SANS_B, head, sw2 - 12, 12)
+            lines = fit_lines(head, f_h, sw2 - 12, 2)
+            ly = ty
+            for ln in lines:
+                d.text((x + 6, ly), ln, font=f_h, fill=INK)
+                ly += 14
+            f_dk = font(F_SANS, 10)
+            dl = fit_lines(deck, f_dk, sw2 - 12, 2)
+            for ln in dl:
+                d.text((x + 6, ly), ln, font=f_dk, fill=MUTED)
+                ly += 13
+            f_tg = font(F_SANS_B, 8)
+            tag(d, x + 6, y + row_h - 18, region, (255, 255, 255), REGION_COLORS[region], f_tg)
+        return y + row_h + GAP
+    ROWH = 140
+    y = scene_row(STORIES[3:7], y, ROWH)
+    y = scene_row(STORIES[7:11], y, ROWH)
     # ---- map + briefs ----
     MAPH = 230
     map_w = 330
@@ -679,9 +810,9 @@ def draw():
     bw_ = W - MX - bx0
     d.rectangle([bx0, y, bx0 + bw_, y + MAPH], fill=PANEL, outline=RULE, width=1)
     d.text((bx0 + 10, y + 6), 'ALSO ON 28 NOVEMBER', font=f_mt, fill=NAVY)
-    f_bf = font(F_SANS, 10)
+    f_bf = font(F_SANS, 9)
     col_w = (bw_ - 20) // 2
-    per_col = 14
+    per_col = 16
     for ci in range(2):
         for ri in range(per_col):
             idx = ci * per_col + ri
@@ -689,12 +820,12 @@ def draw():
                 break
             num, text = BRIEFS[idx]
             xx = bx0 + 10 + ci * (col_w + 4)
-            yy = y + 26 + ri * 14
+            yy = y + 26 + ri * 12
             line = f'{num}. {text}'
             # shrink font if too wide
             f_use = f_bf
             if f_use.getlength(line) > col_w:
-                f_use = font(F_SANS, 9)
+                f_use = font(F_SANS, 8)
             if f_use.getlength(line) > col_w:
                 while f_use.getlength(line + ' ...') > col_w and len(line) > 10:
                     line = line[:-1]
